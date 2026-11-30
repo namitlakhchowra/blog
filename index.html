@@ -17,6 +17,12 @@ h3 { font-family: system-ui, sans-serif; font-weight: 700; }
 .theorem .eq { margin: 0; }
 html[data-theme="light"] .theorem { background: #e9f3ed; border-color: #337155; }
 @media print { .theorem { break-inside: avoid; background: transparent; border-color: currentColor; } }
+
+.article-nav { display: flex; justify-content: flex-end; margin-top: 2.5rem; }
+.article-nav a { color: inherit; text-decoration: none; font: 600 .92rem/1.4 system-ui; border: 1px solid currentColor; border-radius: 2rem; padding: .65em 1.15em; }
+.article-nav a:hover, .article-nav a:focus-visible { text-decoration: underline; }
+.article-nav:has([rel="prev"]) { justify-content: flex-start; }
+@media print { .article-nav { display: none; } }
 </style>
 <script>
 try {
@@ -26,7 +32,7 @@ try {
 <section class="theorem" aria-labelledby="theorem-title">
 <h2 id="theorem-title">Policy gradient theorem</h2>
 <div class="eq result"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>π</mi></msub><mo>[</mo><mover><mrow><munder><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></munder></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></mover><msup><mi>Q</mi><mi>π</mi></msup><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo><msub><mo>∇</mo><mi>θ</mi></msub><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo><mo>]</mo></math></div>
-</section></article></main></div><script>
+</section></article><nav class="article-nav" aria-label="Article navigation"><a rel="next" href="reinforce.html">Next · REINFORCE →</a></nav></main></div><script>
 const toggle = document.querySelector('#theme');
 function labelThemeButton() {
   toggle.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
