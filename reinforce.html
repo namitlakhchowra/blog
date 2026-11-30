@@ -31,10 +31,11 @@ try {
 } catch {}
 </script></head><body><div class="shell"><main><div class="tools"><button type="button" id="theme">Light mode</button></div><article>
 <header><h1>REINFORCE</h1><p class="byline">by namitlakhchowra</p>
-<p class="lead">REINFORCE is a Monte Carlo policy gradient algorithm that trains a policy using returns from sampled trajectories.</p></header>
+<p class="lead">Policy gradient tells us what gradient to calculate, while REINFORCE tells us how to estimate it using sampled trajectories.</p>
+<p>REINFORCE is the simplest Monte Carlo implementation of Vanilla Policy Gradient (VPG).</p></header>
 <h2>Why do we need REINFORCE?</h2>
-<p>Recall the policy gradient theorem. Throughout this article, we assume <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>γ</mi><mo>=</mo><mn>1</mn></math>.</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>π</mi></msub><mo>[</mo><mover><mrow><munder><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></munder></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></mover><msup><mi>Q</mi><mi>π</mi></msup><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo><msub><mo>∇</mo><mi>θ</mi></msub><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo><mo>]</mo></math></div>
+<p>The objective <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math> is the expected return under the current policy. The policy gradient theorem gives its gradient. Throughout this article, we assume <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>γ</mi><mo>=</mo><mn>1</mn></math>.</p>
+<div class="theorem"><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>π</mi></msub><mo>[</mo><mover><mrow><munder><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></munder></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></mover><msup><mi>Q</mi><mi>π</mi></msup><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo><msub><mo>∇</mo><mi>θ</mi></msub><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo><mo>]</mo></math></div></div>
 <p>We face two problems when we try to use this equation directly.</p>
 <ul><li>We do not know the true action value <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>Q</mi><mi>π</mi></msup><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></math>.</li><li>Calculating the expectation over every possible trajectory is computationally infeasible.</li></ul>
 <p>REINFORCE addresses both problems through Monte Carlo sampling.</p>
@@ -52,7 +53,7 @@ try {
 <h2>REINFORCE loss function</h2>
 <p>To use a PyTorch optimiser that minimises a loss by gradient descent, we introduce a negative sign.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ℒ</mi><mtext>REINFORCE</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>T</mi><mrow><mi>i</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div>
-<p>When we differentiate this loss, we treat the sampled returns as constants.</p>
+<p>When we differentiate this loss, we treat the sampled returns as constants. Once a trajectory is complete, its rewards are known. During backpropagation, each return acts as a fixed weight multiplying the gradient of the sampled action’s log probability. Updating the policy changes which trajectories we are likely to sample next.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mi>ℒ</mi><mo>=</mo><mo>−</mo><mover><mi>g</mi><mo>^</mo></mover></math></div>
 <p>Gradient descent on this loss performs policy gradient ascent.</p>
 <h3>An example with an LLM</h3>
@@ -65,18 +66,18 @@ try {
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>≈</mo><mn>1.5325</mn></math></div>
 <p>Minimising this loss encourages the model to increase the probability of generating this response.</p>
 <h3>Problems with REINFORCE</h3>
-<p>The main problem is <strong>high variance</strong>. Even with the same policy, different trajectories can yield very different returns and gradient estimates.</p>
-<p>If an incorrect response receives zero reward at every step, its loss and gradient are both zero.</p>
+<p>The main problem is <strong>high variance</strong>. Even with the same policy, two batches of responses can produce very different gradient estimates. A few lucky responses can dominate a small batch. Averaging over more trajectories makes the estimate more stable, but requires more samples.</p>
+<p><strong>Token-level credit is unclear.</strong> When the only reward comes at the end and there is no discounting, every token receives the same return. A low score tells us the response performed poorly, but gives no indication of which token caused the mistake.</p>
+<p><strong>A zero return gives no update.</strong> If an incorrect response receives zero reward at every step, its loss and gradient are both zero.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>=</mo><mo>−</mo><mn>0</mn><mo>×</mo><munder><mo>∑</mo><mi>t</mi></munder><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></math></div>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mi>ℒ</mi><mo>=</mo><mn>0</mn></math></div>
-<p>That response provides no direct learning signal. Both problems motivate the use of a baseline.</p>
+<p>A baseline gives the return a point of comparison. If the expected return is positive, a zero-return response falls below it and gets a negative weight.</p>
 <h2>REINFORCE with a baseline</h2>
 <p>A baseline is a reference value that we subtract from the sampled return.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mrow><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></math></div>
 <p>Suppose an LLM generates four responses with returns of 10, 8, 3 and 1. With a baseline of 5, their learning signals are</p>
 <table><thead><tr><th scope="col">Response</th><th scope="col">Return</th><th scope="col">Return minus baseline</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>+5</td></tr><tr><td>2</td><td>8</td><td>+3</td></tr><tr><td>3</td><td>3</td><td>−2</td></tr><tr><td>4</td><td>1</td><td>−4</td></tr></tbody></table>
-<p>Even a positive return can discourage a response if it falls below the baseline. The modified policy gradient is</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>π</mi></mrow></msub><mo>[</mo><munder><mo>∑</mo><mi>t</mi></munder><mo>(</mo><msub><mi>G</mi><mrow><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>)</mo><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>]</mo></math></div>
+<p>Even a positive return can discourage a response if it falls below the baseline.</p>
 <h3>How do we choose a baseline?</h3>
 <p>We can use a constant, an average of previously sampled returns, or the expected return from the current state. A common choice is the state-value function.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>=</mo><msup><mi>V</mi><mi>π</mi></msup><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>π</mi></mrow></msub><mo>[</mo><msub><mi>G</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>]</mo></math></div>
@@ -84,8 +85,12 @@ try {
 <h3>Loss function</h3>
 <p>The REINFORCE gradient estimator with a baseline is</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mover><mi>g</mi><mo>^</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>t</mi></munder><mo>(</mo><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo><mo>)</mo><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div>
-<section class="theorem" aria-labelledby="baseline-loss"><h2 id="baseline-loss">REINFORCE loss with a baseline</h2>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>t</mi></munder><mo>(</mo><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo><mo>)</mo><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div></section>
+<p>The corresponding loss is</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>t</mi></munder><mo>(</mo><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo><mo>)</mo><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div>
+<section class="theorem" aria-labelledby="baseline-gradient">
+<h2 id="baseline-gradient">Policy gradient with a baseline</h2>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mi>J</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>π</mi></mrow></msub><mo>[</mo><munder><mo>∑</mo><mi>t</mi></munder><mo>(</mo><msub><mi>G</mi><mrow><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>)</mo><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo><mo>]</mo></math></div>
+</section>
 <h2>Limitations of REINFORCE with a baseline</h2>
 <ol><li><strong>Baseline estimation.</strong> The true state value is difficult to calculate.</li>
 <li><strong>Delayed updates.</strong> Computing the sampled return requires a complete trajectory.</li>
