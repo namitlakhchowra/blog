@@ -1,0 +1,38 @@
+/* Homepage palette and masthead. */
+html:root, html:root[data-theme="light"] {
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.65 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: inherit; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.site-bar {
+  min-height: 4.8rem;
+  border-bottom: 1px solid var(--line);
+  padding: .8rem max(5vw, calc((100% - 70rem) / 2));
+  gap: 1rem;
+}
+.site-bar .wordmark, .site-bar nav { display: flex; align-items: center; }
+.site-bar .wordmark { gap: .65rem; font-size: 1rem; font-weight: 700; letter-spacing: -.035em; }
+.wordmark img { border-radius: 50%; }
+.site-bar nav { gap: clamp(.7rem, 3vw, 2rem); font-size: .85rem; }
+.site-bar nav a[aria-current], .site-bar nav a:hover { color: var(--accent); }
+.site-bar #theme { color: inherit; font: inherit; background: transparent; border: 1px solid var(--line); border-radius: 2rem; padding: .35rem .8rem; cursor: pointer; }
+.journal { width: min(90%, 64rem); margin: clamp(2rem, 5vw, 4rem) auto 5rem; }
+.feature { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 32rem); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; justify-content: center; }
+.feature-cover, .cover { display: block; max-width: 100%; }
+.cover { width: 100%; height: auto; border-radius: .4rem; }
+.feature-copy { text-align: left; }
+.kicker { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.feature h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 650; letter-spacing: -.055em; line-height: 1.06; margin: .6rem 0; text-wrap: balance; }
+.feature-copy > p { color: var(--muted); text-wrap: pretty; }
+.read-more { color: var(--accent); font-weight: 600; }
+.feature a:hover { color: var(--accent); }
+@media (max-width: 640px) {
+  .site-bar { flex-wrap: wrap; gap: .6rem; }
+  .site-bar nav { gap: .65rem; }
+  .feature { grid-template-columns: 1fr; }
+  .feature-cover { width: min(48vw, 13rem); }
+}

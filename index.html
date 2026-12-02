@@ -1,48 +1,22 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blogs · Namit Lakhchowra</title><style>
-*{box-sizing:border-box}html{color-scheme:dark;background:#151719;color:#fff;font-size:18px}body{margin:0;font:1rem/1.67 system-ui,-apple-system,sans-serif}.shell{max-width:758px;margin:auto;padding:clamp(40px,8vw,92px) clamp(20px,5vw,44px) 90px}h1,h2,h3{line-height:1.18;text-wrap:balance;font-family:Georgia,serif;font-weight:500}h1{margin:0 0 22px;font-size:clamp(2.9rem,8vw,4.4rem);letter-spacing:-.055em}h2{font-size:clamp(1.6rem,4vw,2rem);margin:2em 0 .55em;letter-spacing:-.035em}h3{font-size:1.38rem;margin:1.75em 0 .55em;letter-spacing:-.022em}p{margin:.78em 0}.lead{font-family:Georgia,serif;font-size:1.32rem;line-height:1.5}math{color:inherit;font-size:1.07em}.inline{display:inline-block;max-width:100%;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding:.12em 0}.eq{margin:.25em 0 .85em;padding:.16em 0;overflow-x:auto;text-align:left}.eq math{math-style:display;font-size:1.16em}dt{white-space:nowrap}dl{margin:.7em 0 1em}dl div{display:grid;grid-template-columns:max-content auto;gap:.65em;align-items:baseline;margin:.18em 0}dd{margin:0}dd::before{content:"— ";color:inherit}table{width:100%;border-collapse:collapse;margin:.85em 0 1em;font-size:.94em;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.38em .6em;border-bottom:1px solid #484b4e}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600}strong{font-weight:640}@media(max-width:520px){html{font-size:16px}.eq math{font-size:1.06em}h2{margin-top:1.65em}}@media print{html{color-scheme:light;background:white;color:black;font-size:11pt}.shell{max-width:none;padding:0}h2,h3{break-after:avoid}.eq,table{break-inside:avoid}}
-.byline{font-size:.9rem;margin:-.45rem 0 1.4rem}
-html[data-theme="light"] { color-scheme: light; background: #faf9f6; color: #192027; }
-.tools { display: flex; justify-content: flex-end; margin-bottom: 1.3rem; }
-#theme { font: 600 .85rem/1.3 system-ui; color: inherit; background: transparent; border: 1px solid currentColor; padding: .55em .9em; border-radius: 2rem; cursor: pointer; }
-h2 { padding-top: .7em; font-family: system-ui, sans-serif; font-weight: 750; }
-h3 { font-family: system-ui, sans-serif; font-weight: 700; }
-.annotated { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; margin: .4em 0 1em; }
-.annotated .eq { margin: 0; max-width: 100%; }
-.annotated small { flex: 1 1 12em; font-size: .85rem; line-height: 1.4; }
-.trajectory caption { font-weight: 650; text-align: left; padding: .7em 0; }
-.trajectory td:nth-child(2), .trajectory th:nth-child(2) { text-align: left; }
-@media print { .tools { display: none; } }
-.theorem { margin-top: 2.5rem; padding: 1.1rem clamp(.75rem, 3vw, 1.5rem); border-inline-start: 4px solid #9ad9bb; background: #20302c; }
-.theorem h2 { border: 0; padding: 0; margin: 0 0 .65rem; }
-.theorem .eq { margin: 0; }
-html[data-theme="light"] .theorem { background: #e9f3ed; border-color: #337155; }
-@media print { .theorem { break-inside: avoid; background: transparent; border-color: currentColor; } }
-
-.article-nav { display: flex; justify-content: flex-end; margin-top: 2.5rem; }
-.article-nav a { color: inherit; text-decoration: none; font: 600 .92rem/1.4 system-ui; border: 1px solid currentColor; border-radius: 2rem; padding: .65em 1.15em; }
-.article-nav:has([rel="prev"]) { justify-content: flex-start; }
-@media print { .article-nav { display: none; } }
-
-.series-nav { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1rem; flex:1 1 25rem; }
-.series-nav a, article a { color:inherit; }
-.series-nav a { padding:.35rem 0; font:600 .85rem/1.4 system-ui; text-decoration:none; }
-.tools { align-items:center; flex-wrap:wrap; gap:.7rem 1rem; }
-.article-nav:has([rel="next"]):has([rel="prev"]) { justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
-.formula { font:1.12rem/1.8 Georgia,serif; overflow-wrap:anywhere; }
-</style>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spoonfeeding Policy Gradients to GRPO · Namit Lakhchowra</title>
 <script>
 try {
   if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}
-</script><link rel="stylesheet" href="blog.css"></head><body><header class="site-bar">
-  <div class="identity">
-    <a class="avatar" href="profile.html" aria-label="View Namit Lakhchowra’s profile"><img src="portrait.png" alt="" width="48" height="48"></a>
-  </div>
-  <button type="button" id="theme">Light mode</button>
-</header>
-<div class="shell"><main>
-<h1>Blogs</h1>
-<ul class="entry"><li><a href="policy-gradient.html">From Policy Gradients to GRPO</a></li></ul></main></div><script>
+</script><link rel="stylesheet" href="blog.css"><link rel="stylesheet" href="journal.css"></head><body><header class="site-bar"><a class="wordmark" href="profile.html" aria-label="About Namit Lakhchowra"><img src="portrait.png" width="36" height="36" alt="">Namit Lakhchowra</a><nav aria-label="Site navigation"><a href="index.html" aria-current="page">Blog</a><a href="profile.html">About</a><button type="button" id="theme">Light mode</button></nav></header>
+<main class="journal">
+  <article class="feature">
+    <a class="feature-cover" href="policy-gradient.html" aria-label="Read Spoonfeeding Policy Gradients to GRPO">
+      <img class="cover" src="assembly-line.png" width="1589" height="989" alt="Robotic arms working on a car assembly line">
+    </a>
+    <div class="feature-copy">
+      <p class="kicker">Reinforcement learning</p>
+      <h1><a href="policy-gradient.html">Spoonfeeding Policy Gradients to GRPO</a></h1>
+      <p>Follow a policy update from its first principles through REINFORCE, Actor–Critic, PPO, and GRPO.</p>
+      <a class="read-more" href="policy-gradient.html">Read the post <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+</main><script>
 const toggle = document.querySelector('#theme');
 function labelThemeButton() {
   toggle.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';

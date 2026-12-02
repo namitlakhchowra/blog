@@ -1,6 +1,5 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REINFORCE</title><style>
+<!doctype html><html lang="en-GB" class="chapter-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REINFORCE</title><style>
 *{box-sizing:border-box}html{color-scheme:dark;background:#151719;color:#fff;font-size:18px}body{margin:0;font:1rem/1.67 system-ui,-apple-system,sans-serif}.shell{max-width:758px;margin:auto;padding:clamp(40px,8vw,92px) clamp(20px,5vw,44px) 90px}h1,h2,h3{line-height:1.18;text-wrap:balance;font-family:Georgia,serif;font-weight:500}h1{margin:0 0 22px;font-size:clamp(2.9rem,8vw,4.4rem);letter-spacing:-.055em}h2{font-size:clamp(1.6rem,4vw,2rem);margin:2em 0 .55em;letter-spacing:-.035em}h3{font-size:1.38rem;margin:1.75em 0 .55em;letter-spacing:-.022em}p{margin:.78em 0}.lead{font-family:Georgia,serif;font-size:1.32rem;line-height:1.5}math{color:inherit;font-size:1.07em}.inline{display:inline-block;max-width:100%;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding:.12em 0}.eq{margin:.25em 0 .85em;padding:.16em 0;overflow-x:auto;text-align:left}.eq math{math-style:display;font-size:1.16em}dt{white-space:nowrap}dl{margin:.7em 0 1em}dl div{display:grid;grid-template-columns:max-content auto;gap:.65em;align-items:baseline;margin:.18em 0}dd{margin:0}dd::before{content:"— ";color:inherit}table{width:100%;border-collapse:collapse;margin:.85em 0 1em;font-size:.94em;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.38em .6em;border-bottom:1px solid #484b4e}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600}strong{font-weight:640}@media(max-width:520px){html{font-size:16px}.eq math{font-size:1.06em}h2{margin-top:1.65em}}@media print{html{color-scheme:light;background:white;color:black;font-size:11pt}.shell{max-width:none;padding:0}h2,h3{break-after:avoid}.eq,table{break-inside:avoid}}
-.byline{font-size:.9rem;margin:-.45rem 0 1.4rem}
 html[data-theme="light"] { color-scheme: light; background: #faf9f6; color: #192027; }
 .tools { display: flex; justify-content: flex-end; margin-bottom: 1.3rem; }
 #theme { font: 600 .85rem/1.3 system-ui; color: inherit; background: transparent; border: 1px solid currentColor; padding: .55em .9em; border-radius: 2rem; cursor: pointer; }
@@ -44,12 +43,13 @@ try {
   <button type="button" id="theme">Light mode</button>
 </header>
 <div class="shell"><main>
-<nav class="series-nav" aria-label="Blog pages"><a href="policy-gradient.html">Policy Gradient</a>
+<p class="series-title" id="series-title">Spoonfeeding Policy Gradients to GRPO</p>
+<nav class="series-nav" aria-labelledby="series-title"><a href="policy-gradient.html">Policy Gradient</a>
 <a href="reinforce.html" aria-current="page">REINFORCE</a>
 <a href="actor-critic.html">Actor–Critic</a>
 <a href="ppo.html">PPO</a>
 <a href="grpo.html">GRPO</a></nav><article>
-<header><h1>REINFORCE</h1><p class="byline">by namitlakhchowra</p>
+<header><h1>REINFORCE</h1>
 <p class="lead">Policy gradient tells us what gradient to calculate, while REINFORCE tells us how to estimate it using sampled trajectories.</p>
 <p>REINFORCE is the simplest Monte Carlo implementation of Vanilla Policy Gradient (VPG).</p></header>
 <h2>Why do we need REINFORCE?</h2>
