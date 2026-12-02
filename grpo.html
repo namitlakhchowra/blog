@@ -29,6 +29,28 @@ table:first-of-type td:last-child, table:first-of-type th:last-child { text-alig
 .tools { align-items:center; flex-wrap:wrap; gap:.7rem 1rem; }
 .article-nav:has([rel="next"]):has([rel="prev"]) { justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
 .formula { font:1.12rem/1.8 Georgia,serif; overflow-wrap:anywhere; }
+
+.objective-terms > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: .3rem 1rem;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: .9rem 0;
+}
+.objective-terms dt { grid-column: 1 / -1; font-weight: 650; }
+.objective-terms dd { min-width: 0; margin: 0; }
+.objective-terms dd::before { content: none; }
+.objective-terms .eq math { font-size: 1em; }
+.objective-terms .term-note { font-size: .9rem; line-height: 1.5; }
+@media (max-width: 700px) {
+  .objective-terms > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .theorem:has(.objective-terms) { break-inside: auto; }
+  .objective-terms > div { break-inside: avoid; }
+}
 </style>
 <script>
 try {
@@ -89,42 +111,64 @@ try {
 <table><thead><tr><th>Advantage</th><th>Ratio</th><th>Ordinary score</th><th>Clipped score</th><th>Minimum</th></tr></thead><tbody><tr><td>+0.577</td><td>1.4</td><td>0.8078</td><td>0.6924</td><td>0.6924</td></tr><tr><td>−1.732</td><td>0.5</td><td>−0.866</td><td>−1.3856</td><td>−1.3856</td></tr></tbody></table>
 <p>For the correct answer, increasing the ratio beyond 1.2 earns no further improvement from this token. For the incorrect answer, decreasing the ratio below 0.8 likewise earns no further improvement. In the second row the minimum is −1.3856 because it is the more negative number.</p>
 <h2>KL divergence</h2>
-<p>Repeated reward-driven updates can move a model away from its starting behaviour, reduce response diversity or degrade capabilities it previously learned. The original GRPO objective includes a KL penalty for moving away from a reference model.</p>
-<table><thead><tr><th>Policy</th><th>Role</th></tr></thead><tbody><tr><td>Current policy</td><td>The model being trained</td></tr><tr><td>Old policy</td><td>The snapshot that generated this group of responses</td></tr><tr><td>Reference policy</td><td>The model whose behaviour anchors the KL penalty</td></tr></tbody></table>
-<p>The old policy is refreshed as new rollout batches are collected. The reference is frozen during an optimisation stage. Iterative GRPO can refresh it between stages.</p>
-<h3>Comparing two distributions</h3>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mrow><mtext>KL</mtext></mrow></msub><mo>(</mo><mi>P</mi><mo>∥</mo><mi>Q</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>log</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>Q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>x</mi><mo>∼</mo><mi>P</mi></mrow></msub><mo>[</mo><mo>log</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>Q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mo>]</mo></math></div>
-<p>For a fixed state, use the current policy for <i>P</i> and the reference for <i>Q</i>. Suppose the reference assigns actions A and B probabilities [0.5, 0.5], while the current policy assigns [0.8, 0.2]. Weight each log ratio by its current probability.</p>
-<p class="formula">D<sub>KL</sub> = 0.8 log(0.8 / 0.5) + 0.2 log(0.2 / 0.5) ≈ 0.1927</p>
-<p>When the distributions agree, every log ratio is zero.</p>
-<h2>The sampled KL estimator</h2>
-<p>The full KL sums over the vocabulary. Equation 4 of DeepSeekMath instead uses a sampled token. Let <i>x</i> be its reference probability divided by its current probability.</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mrow><mtext>ref</mtext></mrow></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mfrac></math></div>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext></mrow></msub><mo>=</mo><mi>x</mi><mo>−</mo><mo>log</mo><mi>x</mi><mo>−</mo><mn>1</mn></math></div>
-<p>A sampled log ratio can be negative. This estimator is non-negative for every positive <i>x</i> because log <i>x</i> ≤ <i>x</i> − 1.</p>
-<h3>Why its expectation equals KL</h3>
-<p>Assume both policies have full support and the action is sampled from the current policy. The current probability cancels the denominator of <i>x</i>, so its expectation is the sum of the reference probabilities.</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>𝔼</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo>[</mo><mi>x</mi><mo>]</mo><mo>=</mo><munder><mo>∑</mo><mi>a</mi></munder><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mfrac><mrow><msub><mi>π</mi><mrow><mtext>ref</mtext></mrow></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mfrac><mo>=</mo><mn>1</mn></math></div>
-<p>The 1 cancels the −1 in the estimator. Negating the remaining log reverses its ratio, giving exactly the current-to-reference KL.</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>𝔼</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo>[</mo><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext></mrow></msub><mo>]</mo><mo>=</mo><mo>−</mo><msub><mi>𝔼</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo>[</mo><mo>log</mo><mi>x</mi><mo>]</mo><mo>=</mo><msub><mi>D</mi><mrow><mtext>KL</mtext></mrow></msub><mo>(</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>∥</mo><msub><mi>π</mi><mrow><mtext>ref</mtext></mrow></msub><mo>)</mo></math></div>
-<p>When training reuses old-policy samples, this estimate need no longer be unbiased for the current-policy KL.</p>
+<p>Suppose the model discovers a phrase that reliably earns a high reward. It may start repeating that phrase across many answers. The original GRPO objective subtracts a KL penalty so that changing the model’s token probabilities comes at a cost. A larger β gives that cost more weight.</p>
+<p>The <strong>reference model</strong> is a frozen copy of the language model used to start this GRPO stage, often a model that has already been fine-tuned on example answers. Its weights stay fixed while the current model learns. Clipping uses the old policy that generated the batch. The KL penalty uses the reference model as its baseline.</p>
+<p>For two discrete distributions <i>P</i> and <i>Q</i>, KL divergence sums over all possible outcomes <i>x</i>.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML">
+  <msub><mi>D</mi><mtext>KL</mtext></msub><mo>(</mo><mi>P</mi><mo>∥</mo><mi>Q</mi><mo>)</mo>
+  <mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder>
+  <mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>log</mo>
+  <mfrac><mrow><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>Q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac>
+</math></div>
+<p>In GRPO, <i>P</i> is the current model’s distribution over the vocabulary and <i>Q</i> is the frozen reference model’s distribution for the same context. When these distributions agree, the KL penalty is zero.</p>
 <h2>Deriving the GRPO objective</h2>
 <ol><li>Use the group-relative advantage in PPO’s clipped score for each generated token.</li><li>Average the token scores within each response. Divide by its generated length so a longer response does not automatically contribute more terms to the total.</li><li>Average the resulting scores over the <i>G</i> responses to the prompt.</li><li>Include the sampled KL penalty inside the token average. Its coefficient β controls how strongly deviation from the reference reduces the score.</li></ol>
 <h2>Reading the objective</h2>
 <table><thead><tr><th>Term</th><th>Role</th></tr></thead><tbody><tr><td>Group-relative advantage</td><td>Indicates how the response scored against its peers</td></tr><tr><td>Probability ratio</td><td>Measures the change in probability for the sampled token</td></tr><tr><td>Clipped score</td><td>Limits the gain from a large favourable change</td></tr><tr><td>KL penalty</td><td>Discourages drift from the reference policy</td></tr></tbody></table>
-<p>Maximise the resulting surrogate objective by gradient ascent, with learning rate α.</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>∇</mo><mi>θ</mi></msub><msub><mi>J</mi><mrow><mtext>GRPO</mtext></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo></math></div>
-<h2>Complete numerical dry run</h2>
-<p>Follow one token from a correct response. Its reward is 1. The group mean is 0.75 and the standard deviation is approximately 0.433. Its old, current and reference probabilities are 0.5, 0.7 and 0.4. Use ε = 0.2 and β = 0.04.</p>
-<table><thead><tr><th>Step</th><th>Calculation</th><th>Result</th></tr></thead><tbody><tr><td>Advantage</td><td>(1 − 0.75) / √0.1875</td><td>0.5774</td></tr><tr><td>Probability ratio</td><td>0.7 / 0.5</td><td>1.4</td></tr><tr><td>Clipped score</td><td>min(1.4 × 0.5774, 1.2 × 0.5774)</td><td>0.6928</td></tr><tr><td>Sampled KL</td><td>x − log(x) − 1, with x = 0.4 / 0.7</td><td>0.1310</td></tr><tr><td>Token objective</td><td>0.6928 − 0.04 × 0.1310</td><td>0.6876</td></tr></tbody></table>
-<p>Repeat this calculation for each generated token, then take the response and group averages.</p>
 <h2>Complete GRPO training workflow</h2>
 <ol><li>Initialise the actor and the reference from the starting language model.</li><li>Sample a batch of questions.</li><li>Generate <i>G</i> responses to each question with the old policy.</li><li>Grade each completed response.</li><li>Calculate advantages using each question’s group mean and standard deviation.</li><li>Obtain current, old and reference log probabilities for the generated tokens.</li><li>Calculate the clipped score and subtract the weighted KL penalty.</li><li>Backpropagate and update the actor. Collect fresh responses and repeat.</li></ol>
 <h2>Limitations of GRPO</h2>
 <ul><li><strong>Generation cost.</strong> Each prompt needs several sampled answers, increasing inference cost during training.</li><li><strong>Equal rewards.</strong> If every answer earns 1, every centred reward is zero. A numerically stabilised implementation gives the group zero reward-based advantage. The KL term can still contribute.</li><li><strong>Token-level credit.</strong> Under outcome supervision, one wrong step can give every token in the response the same negative advantage.</li><li><strong>Group quality.</strong> Small groups can give noisy estimates of the mean and standard deviation.</li><li><strong>Length bias.</strong> Averaging within each response gives each token in a long answer less weight than a token in a short one. This can introduce length-dependent learning biases.</li><li><strong>Gradient bias.</strong> Each response contributes to its own baseline, and the group standard deviation is random. The resulting gradient estimate need not be unbiased for the ordinary policy gradient.</li></ul>
 <section class="theorem"><h2>Final GRPO objective</h2>
-<p>Average over prompts and groups sampled from the old policy. Inside each group, average the penalised token scores within each answer first.</p>
+<p>We train the policy parameters <i>θ</i> to maximise <i>J</i><sub>GRPO</sub>(<i>θ</i>). Read the formula from the inside out, starting with token <i>t</i> in response <i>o</i><sub>i</sub>.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>J</mi><mrow><mtext>GRPO</mtext></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>G</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><mfrac><mrow><mn>1</mn></mrow><mrow><mo>|</mo><msub><mi>o</mi><mi>i</mi></msub><mo>|</mo></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>|</mo><msub><mi>o</mi><mi>i</mi></msub><mo>|</mo></mrow></munderover><mo>(</mo><msub><mi>C</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>−</mo><mi>β</mi><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo><mo>]</mo></math></div>
+<dl class="objective-terms">
+  <div>
+    <dt>Advantage</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>R</mi></msub></mrow><mrow><msub><mi>σ</mi><mi>R</mi></msub></mrow></mfrac></math></dd>
+    <dd class="term-note">Compare the answer’s reward with the group mean in units of the group standard deviation. Every token in that answer gets the same advantage. If all rewards match, use zero advantage.</dd>
+  </div>
+  <div>
+    <dt>Probability ratio</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><msub><mi>π</mi><msub><mi>θ</mi><mtext>old</mtext></msub></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mfrac></math></dd>
+    <dd class="term-note">Here <i>a</i> is the generated token and <i>s</i> is its prompt and prefix. A ratio above 1 means the current policy gives that token more probability than the policy that sampled it.</dd>
+  </div>
+  <div>
+    <dt>Clipped ratio</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover accent="true"><mi>ρ</mi><mo>¯</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mi>clip</mi><mo>(</mo><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo></math></dd>
+    <dd class="term-note">Clamp the ratio to the interval from 1 − ε to 1 + ε. The bar marks this clipped copy.</dd>
+  </div>
+  <div>
+    <dt>Clipped score</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>min</mi><mo>(</mo><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mover accent="true"><mi>ρ</mi><mo>¯</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></dd>
+    <dd class="term-note">Multiply each ratio by the advantage and take the smaller score. This caps the gain from increasing the probability of an above-average answer or decreasing it for a below-average one.</dd>
+  </div>
+  <div>
+    <dt>KL divergence</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mtext>KL</mtext></msub><mo>(</mo><mi>P</mi><mo>∥</mo><mi>Q</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>log</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>Q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac></math></dd>
+    <dd class="term-note">Compare the current distribution <i>P</i> with the frozen reference distribution <i>Q</i> over the vocabulary at the same prefix. The hat in the objective marks an estimate of this divergence.</dd>
+  </div>
+  <div>
+    <dt>Score for one response</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mo>|</mo><msub><mi>o</mi><mi>i</mi></msub><mo>|</mo></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>|</mo><msub><mi>o</mi><mi>i</mi></msub><mo>|</mo></mrow></munderover><mo>(</mo><msub><mi>C</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>−</mo><mi>β</mi><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></dd>
+    <dd class="term-note">Subtract the weighted KL penalty from each token’s clipped score, then average over the answer’s tokens. A larger β gives divergence from the reference more weight.</dd>
+  </div>
+  <div>
+    <dt>Full objective</dt>
+    <dd class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>J</mi><mtext>GRPO</mtext></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>G</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>G</mi></mrow></munderover><msub><mi>S</mi><mi>i</mi></msub><mo>]</mo></math></dd>
+    <dd class="term-note">Give each of the <i>G</i> responses to a prompt equal weight. The expectation averages over prompts and groups sampled from the old policy. Training aims to increase this objective.</dd>
+  </div>
+</dl>
 </section>
 </article><nav class="article-nav" aria-label="Article navigation"><a rel="prev" href="ppo.html">← Previous · PPO</a></nav></main></div><script>
 const toggle = document.querySelector('#theme');
