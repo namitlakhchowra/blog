@@ -1,0 +1,141 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRPO</title><style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#151719;color:#fff;font-size:18px}body{margin:0;font:1rem/1.67 system-ui,-apple-system,sans-serif}.shell{max-width:758px;margin:auto;padding:clamp(40px,8vw,92px) clamp(20px,5vw,44px) 90px}h1,h2,h3{line-height:1.18;text-wrap:balance;font-family:Georgia,serif;font-weight:500}h1{margin:0 0 22px;font-size:clamp(2.9rem,8vw,4.4rem);letter-spacing:-.055em}h2{font-size:clamp(1.6rem,4vw,2rem);margin:2em 0 .55em;letter-spacing:-.035em}h3{font-size:1.38rem;margin:1.75em 0 .55em;letter-spacing:-.022em}p{margin:.78em 0}.lead{font-family:Georgia,serif;font-size:1.32rem;line-height:1.5}math{color:inherit;font-size:1.07em}.inline{display:inline-block;max-width:100%;vertical-align:middle;overflow-x:auto;overflow-y:hidden;padding:.12em 0}.eq{margin:.25em 0 .85em;padding:.16em 0;overflow-x:auto;text-align:left}.eq math{math-style:display;font-size:1.16em}dt{white-space:nowrap}dl{margin:.7em 0 1em}dl div{display:grid;grid-template-columns:max-content auto;gap:.65em;align-items:baseline;margin:.18em 0}dd{margin:0}dd::before{content:"— ";color:inherit}table{width:100%;border-collapse:collapse;margin:.85em 0 1em;font-size:.94em;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.38em .6em;border-bottom:1px solid #484b4e}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600}strong{font-weight:640}@media(max-width:520px){html{font-size:16px}.eq math{font-size:1.06em}h2{margin-top:1.65em}}@media print{html{color-scheme:light;background:white;color:black;font-size:11pt}.shell{max-width:none;padding:0}h2,h3{break-after:avoid}.eq,table{break-inside:avoid}}
+.byline{font-size:.9rem;margin:-.45rem 0 1.4rem}
+html[data-theme="light"] { color-scheme: light; background: #faf9f6; color: #192027; }
+.tools { display: flex; justify-content: flex-end; margin-bottom: 1.3rem; }
+#theme { font: 600 .85rem/1.3 system-ui; color: inherit; background: transparent; border: 1px solid currentColor; padding: .55em .9em; border-radius: 2rem; cursor: pointer; }
+h2 { padding-top: .7em; font-family: system-ui, sans-serif; font-weight: 750; }
+h3 { font-family: system-ui, sans-serif; font-weight: 700; }
+.annotated { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; margin: .4em 0 1em; }
+.annotated .eq { margin: 0; max-width: 100%; }
+.annotated small { flex: 1 1 12em; font-size: .85rem; line-height: 1.4; }
+.trajectory caption { font-weight: 650; text-align: left; padding: .7em 0; }
+.trajectory td:nth-child(2), .trajectory th:nth-child(2) { text-align: left; }
+@media print { .tools { display: none; } }
+.theorem { margin-top: 2.5rem; padding: 1.1rem clamp(.75rem, 3vw, 1.5rem); border-inline-start: 4px solid #9ad9bb; background: #20302c; }
+.theorem h2 { border: 0; padding: 0; margin: 0 0 .65rem; }
+.theorem .eq { margin: 0; }
+html[data-theme="light"] .theorem { background: #e9f3ed; border-color: #337155; }
+@media print { .theorem { break-inside: avoid; background: transparent; border-color: currentColor; } }
+
+.article-nav { display: flex; justify-content: flex-end; margin-top: 2.5rem; }
+.article-nav a { color: inherit; text-decoration: none; font: 600 .92rem/1.4 system-ui; border: 1px solid currentColor; border-radius: 2rem; padding: .65em 1.15em; }
+.article-nav:has([rel="prev"]) { justify-content: flex-start; }
+@media print { .article-nav { display: none; } }
+table:first-of-type td:last-child, table:first-of-type th:last-child { text-align: left; }
+
+.series-nav { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1rem; flex:1 1 25rem; }
+.series-nav a, article a { color:inherit; }
+.series-nav a { padding:.35rem 0; font:600 .85rem/1.4 system-ui; text-decoration:none; }
+.tools { align-items:center; flex-wrap:wrap; gap:.7rem 1rem; }
+.article-nav:has([rel="next"]):has([rel="prev"]) { justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+.formula { font:1.12rem/1.8 Georgia,serif; overflow-wrap:anywhere; }
+</style>
+<script>
+try {
+  if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
+} catch {}
+</script><link rel="stylesheet" href="blog.css"></head><body><header class="site-bar">
+  <div class="identity">
+    <a class="avatar" href="profile.html" aria-label="View Namit Lakhchowra’s profile"><img src="portrait.png" alt="" width="48" height="48"></a>
+    <a href="index.html">Blogs</a>
+  </div>
+  <button type="button" id="theme">Light mode</button>
+</header>
+<div class="shell"><main>
+<nav class="series-nav" aria-label="Blog pages"><a href="policy-gradient.html">Policy Gradient</a>
+<a href="reinforce.html">REINFORCE</a>
+<a href="actor-critic.html">Actor–Critic</a>
+<a href="ppo.html">PPO</a>
+<a href="grpo.html" aria-current="page">GRPO</a></nav><article>
+<header><h1>Group Relative Policy Optimization (GRPO)</h1><p class="byline">by namitlakhchowra</p>
+<p class="lead">DeepSeekMath introduced GRPO in 2024. It estimates an advantage by comparing several responses to the same question. This lets the language model learn from rewards without training a separate critic.</p></header>
+<h2>Why do we need GRPO?</h2>
+<p>Recall PPO’s clipped objective. For each sampled action, it compares two scores and takes the smaller one.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>L</mi><mrow><mtext>CLIP</mtext></mrow></msup><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>t</mi></msub><mo>[</mo><mtext>min</mtext><mo>(</mo><msub><mi>ρ</mi><mi>t</mi></msub><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>,</mo><mtext>clip</mtext><mo>(</mo><msub><mi>ρ</mi><mi>t</mi></msub><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>)</mo><mo>]</mo></math></div>
+<p>PPO typically uses generalized advantage estimation (GAE). It combines prediction errors across time, and each error depends on a learned value function.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></munderover><mo>(</mo><mi>γ</mi><mi>λ</mi><msup><mo>)</mo><mi>l</mi></msup><msub><mi>δ</mi><mrow><mi>t</mi><mo>+</mo><mi>l</mi></mrow></msub></math></div>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>γ</mi><msub><mi>V</mi><mi>ϕ</mi></msub><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>−</mo><msub><mi>V</mi><mi>ϕ</mi></msub><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></math></div>
+<p>For a language model with billions of parameters, training and maintaining that critic can be expensive. GRPO instead samples a group of answers and uses their rewards to estimate the advantage.</p>
+<h2>Group sampling</h2>
+<p>For a prompt <i>q</i>, sample <i>G</i> responses from the old policy. Write <i>o</i><sub>i</sub> for response <i>i</i> and <i>o</i><sub>i,t</sub> for its token at position <i>t</i>.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>o</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>π</mi><mrow><msub><mi>θ</mi><mrow><mtext>old</mtext></mrow></msub></mrow></msub><mo>(</mo><mo>·</mo><mo>∣</mo><mi>q</mi><mo>)</mo></math></div>
+<p>Suppose the prompt is “What is 2 + 3?” and the group size is four. A verifier gives each correct answer a reward of 1 and each incorrect answer a reward of 0.</p>
+<table><thead><tr><th>Response</th><th>Generated answer</th><th>Reward</th></tr></thead><tbody><tr><td>1</td><td>2 + 3 = 5</td><td>1</td></tr><tr><td>2</td><td>2 + 3 = 6</td><td>0</td></tr><tr><td>3</td><td>The answer is 5</td><td>1</td></tr><tr><td>4</td><td>Adding gives 5</td><td>1</td></tr></tbody></table>
+<h2>Group-relative advantage estimation</h2>
+<p>In REINFORCE with a baseline, we subtract a reference value from the return. In GRPO, the reference is the mean reward of the responses to this particular prompt.</p>
+<h3>Calculate the mean reward</h3>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mi>R</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>G</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><msub><mi>R</mi><mi>i</mi></msub></math></div>
+<p>The mean of [1, 0, 1, 1] is 0.75. Subtracting it from each reward gives [0.25, −0.75, 0.25, 0.25]. The sign tells us whether the response performed above or below its group’s average.</p>
+<h3>Calculate the standard deviation</h3>
+<p>Use the population standard deviation for this example. Square the four differences, average them, and take the square root.</p>
+<p class="formula">σ<sub>R</sub> = √[(0.25² + (−0.75)² + 0.25² + 0.25²) / 4] = √0.1875 ≈ 0.433</p>
+<h3>Calculate the advantage</h3>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>R</mi></msub></mrow><mrow><msub><mi>σ</mi><mi>R</mi></msub></mrow></mfrac></math></div>
+<p>Each correct answer gets (1 − 0.75) / 0.433 ≈ 0.577. The incorrect answer gets (0 − 0.75) / 0.433 ≈ −1.732. The four advantages sum to zero before rounding.</p>
+<h2>Assigning advantages to individual tokens</h2>
+<p>In outcome-supervised GRPO, we grade the completed response. Every generated token in that response receives the same advantage.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub></math></div>
+<table><thead><tr><th>Response</th><th>The</th><th>answer</th><th>is</th><th>5 or 6</th></tr></thead><tbody><tr><td>Correct (5)</td><td>+0.577</td><td>+0.577</td><td>+0.577</td><td>+0.577</td></tr><tr><td>Incorrect (6)</td><td>−1.732</td><td>−1.732</td><td>−1.732</td><td>−1.732</td></tr></tbody></table>
+<p>This supplies a signal for every token, but the final score alone cannot tell us which reasoning step caused an error.</p>
+<h2>Probability ratio</h2>
+<p>At each position, compare the current and old probabilities of the same token given the same prompt and preceding tokens.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><mi>q</mi><mo>,</mo><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mo>&lt;</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mrow><msub><mi>θ</mi><mrow><mtext>old</mtext></mrow></msub></mrow></msub><mo>(</mo><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><mi>q</mi><mo>,</mo><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mo>&lt;</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></mfrac></math></div>
+<p>A change from 0.5 to 0.7 gives a ratio of 1.4. The token has become 40% more probable in that context. In code, use log probabilities for numerical stability.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mtext>exp</mtext><mo>(</mo><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>−</mo><mo>log</mo><msub><mi>π</mi><mrow><msub><mi>θ</mi><mrow><mtext>old</mtext></mrow></msub></mrow></msub><mo>)</mo></math></div>
+<h2>GRPO clipping mechanism</h2>
+<p>GRPO keeps PPO’s clipping rule. With ε = 0.2, the clipped ratio lies between 0.8 and 1.2. Multiply each version of the ratio by the token’s advantage and take the smaller score.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mtext>min</mtext><mo>(</mo><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><mtext>clip</mtext><mo>(</mo><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div>
+<table><thead><tr><th>Advantage</th><th>Ratio</th><th>Ordinary score</th><th>Clipped score</th><th>Minimum</th></tr></thead><tbody><tr><td>+0.577</td><td>1.4</td><td>0.8078</td><td>0.6924</td><td>0.6924</td></tr><tr><td>−1.732</td><td>0.5</td><td>−0.866</td><td>−1.3856</td><td>−1.3856</td></tr></tbody></table>
+<p>For the correct answer, increasing the ratio beyond 1.2 earns no further improvement from this token. For the incorrect answer, decreasing the ratio below 0.8 likewise earns no further improvement. In the second row the minimum is −1.3856 because it is the more negative number.</p>
+<h2>KL divergence</h2>
+<p>Repeated reward-driven updates can move a model away from its starting behaviour, reduce response diversity or degrade capabilities it previously learned. The original GRPO objective includes a KL penalty for moving away from a reference model.</p>
+<table><thead><tr><th>Policy</th><th>Role</th></tr></thead><tbody><tr><td>Current policy</td><td>The model being trained</td></tr><tr><td>Old policy</td><td>The snapshot that generated this group of responses</td></tr><tr><td>Reference policy</td><td>The model whose behaviour anchors the KL penalty</td></tr></tbody></table>
+<p>The old policy is refreshed as new rollout batches are collected. The reference is frozen during an optimisation stage. Iterative GRPO can refresh it between stages.</p>
+<h3>Comparing two distributions</h3>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mrow><mtext>KL</mtext></mrow></msub><mo>(</mo><mi>P</mi><mo>∥</mo><mi>Q</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>log</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>Q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>x</mi><mo>∼</mo><mi>P</mi></mrow></msub><mo>[</mo><mo>log</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>Q</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mfrac><mo>]</mo></math></div>
+<p>For a fixed state, use the current policy for <i>P</i> and the reference for <i>Q</i>. Suppose the reference assigns actions A and B probabilities [0.5, 0.5], while the current policy assigns [0.8, 0.2]. Weight each log ratio by its current probability.</p>
+<p class="formula">D<sub>KL</sub> = 0.8 log(0.8 / 0.5) + 0.2 log(0.2 / 0.5) ≈ 0.1927</p>
+<p>When the distributions agree, every log ratio is zero.</p>
+<h2>The sampled KL estimator</h2>
+<p>The full KL sums over the vocabulary. Equation 4 of DeepSeekMath instead uses a sampled token. Let <i>x</i> be its reference probability divided by its current probability.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mrow><mtext>ref</mtext></mrow></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mfrac></math></div>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext></mrow></msub><mo>=</mo><mi>x</mi><mo>−</mo><mo>log</mo><mi>x</mi><mo>−</mo><mn>1</mn></math></div>
+<p>A sampled log ratio can be negative. This estimator is non-negative for every positive <i>x</i> because log <i>x</i> ≤ <i>x</i> − 1.</p>
+<h3>Why its expectation equals KL</h3>
+<p>Assume both policies have full support and the action is sampled from the current policy. The current probability cancels the denominator of <i>x</i>, so its expectation is the sum of the reference probabilities.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>𝔼</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo>[</mo><mi>x</mi><mo>]</mo><mo>=</mo><munder><mo>∑</mo><mi>a</mi></munder><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mfrac><mrow><msub><mi>π</mi><mrow><mtext>ref</mtext></mrow></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mfrac><mo>=</mo><mn>1</mn></math></div>
+<p>The 1 cancels the −1 in the estimator. Negating the remaining log reverses its ratio, giving exactly the current-to-reference KL.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>𝔼</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo>[</mo><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext></mrow></msub><mo>]</mo><mo>=</mo><mo>−</mo><msub><mi>𝔼</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mo>[</mo><mo>log</mo><mi>x</mi><mo>]</mo><mo>=</mo><msub><mi>D</mi><mrow><mtext>KL</mtext></mrow></msub><mo>(</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>∥</mo><msub><mi>π</mi><mrow><mtext>ref</mtext></mrow></msub><mo>)</mo></math></div>
+<p>When training reuses old-policy samples, this estimate need no longer be unbiased for the current-policy KL.</p>
+<h2>Deriving the GRPO objective</h2>
+<ol><li>Use the group-relative advantage in PPO’s clipped score for each generated token.</li><li>Average the token scores within each response. Divide by its generated length so a longer response does not automatically contribute more terms to the total.</li><li>Average the resulting scores over the <i>G</i> responses to the prompt.</li><li>Include the sampled KL penalty inside the token average. Its coefficient β controls how strongly deviation from the reference reduces the score.</li></ol>
+<h2>Reading the objective</h2>
+<table><thead><tr><th>Term</th><th>Role</th></tr></thead><tbody><tr><td>Group-relative advantage</td><td>Indicates how the response scored against its peers</td></tr><tr><td>Probability ratio</td><td>Measures the change in probability for the sampled token</td></tr><tr><td>Clipped score</td><td>Limits the gain from a large favourable change</td></tr><tr><td>KL penalty</td><td>Discourages drift from the reference policy</td></tr></tbody></table>
+<p>Maximise the resulting surrogate objective by gradient ascent, with learning rate α.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>∇</mo><mi>θ</mi></msub><msub><mi>J</mi><mrow><mtext>GRPO</mtext></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo></math></div>
+<h2>Complete numerical dry run</h2>
+<p>Follow one token from a correct response. Its reward is 1. The group mean is 0.75 and the standard deviation is approximately 0.433. Its old, current and reference probabilities are 0.5, 0.7 and 0.4. Use ε = 0.2 and β = 0.04.</p>
+<table><thead><tr><th>Step</th><th>Calculation</th><th>Result</th></tr></thead><tbody><tr><td>Advantage</td><td>(1 − 0.75) / √0.1875</td><td>0.5774</td></tr><tr><td>Probability ratio</td><td>0.7 / 0.5</td><td>1.4</td></tr><tr><td>Clipped score</td><td>min(1.4 × 0.5774, 1.2 × 0.5774)</td><td>0.6928</td></tr><tr><td>Sampled KL</td><td>x − log(x) − 1, with x = 0.4 / 0.7</td><td>0.1310</td></tr><tr><td>Token objective</td><td>0.6928 − 0.04 × 0.1310</td><td>0.6876</td></tr></tbody></table>
+<p>Repeat this calculation for each generated token, then take the response and group averages.</p>
+<h2>Complete GRPO training workflow</h2>
+<ol><li>Initialise the actor and the reference from the starting language model.</li><li>Sample a batch of questions.</li><li>Generate <i>G</i> responses to each question with the old policy.</li><li>Grade each completed response.</li><li>Calculate advantages using each question’s group mean and standard deviation.</li><li>Obtain current, old and reference log probabilities for the generated tokens.</li><li>Calculate the clipped score and subtract the weighted KL penalty.</li><li>Backpropagate and update the actor. Collect fresh responses and repeat.</li></ol>
+<h2>Limitations of GRPO</h2>
+<ul><li><strong>Generation cost.</strong> Each prompt needs several sampled answers, increasing inference cost during training.</li><li><strong>Equal rewards.</strong> If every answer earns 1, every centred reward is zero. A numerically stabilised implementation gives the group zero reward-based advantage. The KL term can still contribute.</li><li><strong>Token-level credit.</strong> Under outcome supervision, one wrong step can give every token in the response the same negative advantage.</li><li><strong>Group quality.</strong> Small groups can give noisy estimates of the mean and standard deviation.</li><li><strong>Length bias.</strong> Averaging within each response gives each token in a long answer less weight than a token in a short one. This can introduce length-dependent learning biases.</li><li><strong>Gradient bias.</strong> Each response contributes to its own baseline, and the group standard deviation is random. The resulting gradient estimate need not be unbiased for the ordinary policy gradient.</li></ul>
+<section class="theorem"><h2>Final GRPO objective</h2>
+<p>Average over prompts and groups sampled from the old policy. Inside each group, average the penalised token scores within each answer first.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>J</mi><mrow><mtext>GRPO</mtext></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>G</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><mfrac><mrow><mn>1</mn></mrow><mrow><mo>|</mo><msub><mi>o</mi><mi>i</mi></msub><mo>|</mo></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>|</mo><msub><mi>o</mi><mi>i</mi></msub><mo>|</mo></mrow></munderover><mo>(</mo><msub><mi>C</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>−</mo><mi>β</mi><msub><mover><mi>D</mi><mo>^</mo></mover><mrow><mtext>KL</mtext><mo>,</mo><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo><mo>]</mo></math></div>
+</section>
+</article><nav class="article-nav" aria-label="Article navigation"><a rel="prev" href="ppo.html">← Previous · PPO</a></nav></main></div><script>
+const toggle = document.querySelector('#theme');
+function labelThemeButton() {
+  toggle.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
+}
+labelThemeButton();
+toggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  labelThemeButton();
+  try { localStorage.setItem('blog-theme', theme); } catch {}
+});
+</script></body></html>

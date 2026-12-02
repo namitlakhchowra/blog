@@ -4,7 +4,7 @@
 html[data-theme="light"] { color-scheme: light; background: #faf9f6; color: #192027; }
 .tools { display: flex; justify-content: flex-end; margin-bottom: 1.3rem; }
 #theme { font: 600 .85rem/1.3 system-ui; color: inherit; background: transparent; border: 1px solid currentColor; padding: .55em .9em; border-radius: 2rem; cursor: pointer; }
-h2 { padding-top: .7em; border-top: 1px solid currentColor; font-family: system-ui, sans-serif; font-weight: 750; }
+h2 { padding-top: .7em; font-family: system-ui, sans-serif; font-weight: 750; }
 h3 { font-family: system-ui, sans-serif; font-weight: 700; }
 .annotated { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; margin: .4em 0 1em; }
 .annotated .eq { margin: 0; max-width: 100%; }
@@ -20,16 +20,35 @@ html[data-theme="light"] .theorem { background: #e9f3ed; border-color: #337155; 
 
 .article-nav { display: flex; justify-content: flex-end; margin-top: 2.5rem; }
 .article-nav a { color: inherit; text-decoration: none; font: 600 .92rem/1.4 system-ui; border: 1px solid currentColor; border-radius: 2rem; padding: .65em 1.15em; }
-.article-nav a:hover, .article-nav a:focus-visible { text-decoration: underline; }
 .article-nav:has([rel="prev"]) { justify-content: flex-start; }
+.article-nav:has([rel="prev"]):has([rel="next"]) { justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 @media print { .article-nav { display: none; } }
 table:first-of-type td:last-child, table:first-of-type th:last-child { text-align: left; }
+
+.series-nav { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1rem; flex:1 1 25rem; }
+.series-nav a, article a { color:inherit; }
+.series-nav a { padding:.35rem 0; font:600 .85rem/1.4 system-ui; text-decoration:none; }
+.tools { align-items:center; flex-wrap:wrap; gap:.7rem 1rem; }
+.article-nav:has([rel="next"]):has([rel="prev"]) { justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+.formula { font:1.12rem/1.8 Georgia,serif; overflow-wrap:anywhere; }
 </style>
 <script>
 try {
   if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}
-</script></head><body><div class="shell"><main><div class="tools"><button type="button" id="theme">Light mode</button></div><article>
+</script><link rel="stylesheet" href="blog.css"></head><body><header class="site-bar">
+  <div class="identity">
+    <a class="avatar" href="profile.html" aria-label="View Namit Lakhchowra’s profile"><img src="portrait.png" alt="" width="48" height="48"></a>
+    <a href="index.html">Blogs</a>
+  </div>
+  <button type="button" id="theme">Light mode</button>
+</header>
+<div class="shell"><main>
+<nav class="series-nav" aria-label="Blog pages"><a href="policy-gradient.html">Policy Gradient</a>
+<a href="reinforce.html" aria-current="page">REINFORCE</a>
+<a href="actor-critic.html">Actor–Critic</a>
+<a href="ppo.html">PPO</a>
+<a href="grpo.html">GRPO</a></nav><article>
 <header><h1>REINFORCE</h1><p class="byline">by namitlakhchowra</p>
 <p class="lead">Policy gradient tells us what gradient to calculate, while REINFORCE tells us how to estimate it using sampled trajectories.</p>
 <p>REINFORCE is the simplest Monte Carlo implementation of Vanilla Policy Gradient (VPG).</p></header>
@@ -53,7 +72,6 @@ try {
 <h2>REINFORCE loss function</h2>
 <p>To use a PyTorch optimiser that minimises a loss by gradient descent, we introduce a negative sign.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ℒ</mi><mtext>REINFORCE</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>T</mi><mrow><mi>i</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div>
-<p>When we differentiate this loss, we treat the sampled returns as constants. Once a trajectory is complete, its rewards are known. During backpropagation, each return acts as a fixed weight multiplying the gradient of the sampled action’s log probability. Updating the policy changes which trajectories we are likely to sample next.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mi>ℒ</mi><mo>=</mo><mo>−</mo><mover><mi>g</mi><mo>^</mo></mover></math></div>
 <p>Gradient descent on this loss performs policy gradient ascent.</p>
 <h3>An example with an LLM</h3>
@@ -66,12 +84,17 @@ try {
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>≈</mo><mn>1.5325</mn></math></div>
 <p>Minimising this loss encourages the model to increase the probability of generating this response.</p>
 <h3>Problems with REINFORCE</h3>
-<p>The main problem is <strong>high variance</strong>. Even with the same policy, two batches of responses can produce very different gradient estimates. A few lucky responses can dominate a small batch. Averaging over more trajectories makes the estimate more stable, but requires more samples.</p>
-<p><strong>Token-level credit is unclear.</strong> When the only reward comes at the end and there is no discounting, every token receives the same return. A low score tells us the response performed poorly, but gives no indication of which token caused the mistake.</p>
-<p><strong>A zero return gives no update.</strong> If an incorrect response receives zero reward at every step, its loss and gradient are both zero.</p>
+<ul>
+<li><p><strong>High variance.</strong> Even with the same policy, two batches of responses can produce very different gradient estimates. A few lucky responses can dominate a small batch. Averaging over more trajectories makes the estimate more stable, but requires more samples.</p>
+</li>
+<li><p><strong>Token-level credit is unclear.</strong> When the only reward comes at the end and there is no discounting, every token receives the same return. A low score tells us the response performed poorly, but gives no indication of which token caused the mistake.</p>
+</li>
+<li><p><strong>A zero return gives no update.</strong> If an incorrect response receives zero reward at every step, its loss and gradient are both zero.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ℒ</mi><mo>=</mo><mo>−</mo><mn>0</mn><mo>×</mo><munder><mo>∑</mo><mi>t</mi></munder><mo>log</mo><msub><mi>π</mi><mrow><mi>θ</mi></mrow></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></math></div>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mrow><mi>θ</mi></mrow></msub><mi>ℒ</mi><mo>=</mo><mn>0</mn></math></div>
-<p>A baseline gives the return a point of comparison. If the expected return is positive, a zero-return response falls below it and gets a negative weight.</p>
+</li>
+</ul>
+
 <h2>REINFORCE with a baseline</h2>
 <p>A baseline is a reference value that we subtract from the sampled return.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mrow><mi>t</mi></mrow></msub><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi></mrow></msub><mo>)</mo></math></div>
@@ -96,7 +119,7 @@ try {
 <li><strong>Delayed updates.</strong> Computing the sampled return requires a complete trajectory.</li>
 <li><strong>High variance.</strong> Monte Carlo returns can still be noisy after subtracting a baseline.</li>
 <li><strong>Sample efficiency.</strong> Stable learning may require many trajectories.</li></ol>
-</article><nav class="article-nav" aria-label="Article navigation"><a rel="prev" href="index.html">← Previous · Policy Gradient</a></nav></main></div><script>
+</article><nav class="article-nav" aria-label="Article navigation"><a rel="prev" href="policy-gradient.html">← Previous · Policy Gradient</a><a rel="next" href="actor-critic.html">Next · Actor–Critic →</a></nav></main></div><script>
 const toggle = document.querySelector('#theme');
 function labelThemeButton() {
   toggle.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode';
