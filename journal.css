@@ -33,6 +33,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 @media (max-width: 640px) {
   .site-bar { flex-wrap: wrap; gap: .6rem; }
   .site-bar nav { gap: .65rem; }
-  .feature { grid-template-columns: 1fr; }
+  .feature { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1rem; }
   .feature-cover { width: min(48vw, 13rem); }
+  .feature-copy { text-align: center; }
+  .feature-copy .kicker { margin-top: 0; }
 }
